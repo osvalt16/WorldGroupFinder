@@ -1,0 +1,7 @@
+## Interface: 11200
+## Title: World Group Finder
+## Notes: LFG/LFM finder for the World channel. Sorts group ads by dungeon and role, minimap button, ad builder.
+## Author: osvalt16
+## Version: 1.1
+## SavedVariables: WorldGroupFinderDB
+WorldGroupFinder.lua
