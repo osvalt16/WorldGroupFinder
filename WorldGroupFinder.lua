@@ -224,7 +224,7 @@ end
 local function PassBase(e)
   local okRole = (DB.role == "all") or e.roles[DB.role] or (not e.anyRole)
   local okLvl = (not DB.mine) or MatchesLevel(e)
-    return okRole and okLvl and e.dungeon ~= nil   -- ads without a recognised dungeon are not listed
+  return okRole and okLvl and e.dungeon ~= nil   -- ads without a recognised dungeon are not listed
 end
 
 local function DunOk(e)
