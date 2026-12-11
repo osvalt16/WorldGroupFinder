@@ -224,7 +224,7 @@ end
 local function PassBase(e)
   local okRole = (DB.role == "all") or e.roles[DB.role] or (not e.anyRole)
   local okLvl = (not DB.mine) or MatchesLevel(e)
-  return okRole and okLvl
+    return okRole and okLvl and e.dungeon ~= nil   -- ads without a recognised dungeon are not listed
 end
 
 local function DunOk(e)
@@ -272,9 +272,6 @@ local function DunItems()
     return a.ord < b.ord
   end)
   for i = 1, table.getn(with) do table.insert(items, with[i]) end
-  if none > 0 then
-    table.insert(items, { label = "Dungeon not specified", count = none, value = "?" })
-  end
   for i = 1, table.getn(without) do table.insert(items, without[i]) end
   return items, total
 end
