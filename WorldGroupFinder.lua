@@ -1,11 +1,11 @@
--- World Group Finder 1.1: group finder built on the World channel (1.12 client / Lua 5.0)
+-- World Group Finder 1.2: group finder built on the World channel (1.12 client / Lua 5.0)
 -- No dependencies. Command: /wgf  (help: /wgf help)
 
 WorldGroupFinder = {}
 local GM = WorldGroupFinder
-local VERSION = "1.1"
+local VERSION = "1.2"
 
-local DEFAULTS = { channel = "world", ttl = 600, angle = 45, minimap = true, mine = false, alert = false, role = "all" }
+local DEFAULTS = { channel = "world", ttl = 600, angle = 45, minimap = true, mine = false, alert = false, role = "all", net = true }
 local DB = nil
 local list = {}          -- messages recus, le plus recent en premier
 local tab = "LFM"        -- onglet affiche : LFM (groupes qui cherchent) ou LFG (joueurs dispo)
@@ -25,6 +25,7 @@ local AD_DELAY = 60
 local AUTO_DELAY = 120   -- automatic repeat of the ad (seconds)
 local adRepeat = false   -- "repeat every 2 minutes" checkbox (not saved)
 
+local netCount = 0       -- users of the addon seen on the hidden channel
 local ui = {}            -- elements d'interface
 
 -- ---------------------------------------------------------------------------
@@ -488,6 +489,9 @@ local function Update()
   SetActive(ui.mine, DB.mine)
   BtnText(ui.dunBtn, "Dungeon: " .. FilterLabel())
   if ui.dd:IsShown() then UpdateDropdown() end
+  if ui.users then
+    if DB.net and netCount > 0 then ui.users:SetText(netCount .. " online") else ui.users:SetText("") end
+  end
   ui.sub:SetText("Channel: " .. (DB.channel == "" and "all" or DB.channel) .. "  -  messages from the last " .. math.floor(DB.ttl / 60) .. " minutes")
 
   local now = GetTime()
@@ -827,6 +831,8 @@ local function Build()
   title:SetText("World Group Finder")
   ui.sub = MakeText(f, "GameFontHighlightSmall", "TOPLEFT", f, 16, -31, 560, 12, "LEFT")
   ui.sub:SetTextColor(0.6, 0.6, 0.64)
+  ui.users = MakeText(f, "GameFontHighlightSmall", "TOPRIGHT", f, -46, -17, 120, 12, "RIGHT")
+  ui.users:SetTextColor(0.42, 0.42, 0.46)
 
   local close = Btn(f, 24, 24, "X", 600, -14)
   close:SetScript("OnClick", function() f:Hide() end)
@@ -1280,6 +1286,91 @@ end
 -- ---------------------------------------------------------------------------
 -- Commands
 -- ---------------------------------------------------------------------------
+-- ---------------------------------------------------------------------------
+-- Anonymous user counter: addons announce themselves on a hidden channel.
+-- Only the character name and the addon version are sent; the channel is never
+-- shown in the chat window. Turn it off with: /wgf users off
+-- ---------------------------------------------------------------------------
+local NETCH = "wgfnet"
+local NET_EVERY = 300        -- seconds between two announcements
+local NET_WINDOW = 660       -- a user counts while seen within this time
+local netSeen = {}
+local netNext = nil          -- time of the next announcement
+local netJoinAt = nil        -- time at which to join the channel
+
+local function NetId()
+  for i = 1, 10 do
+    local id, name = GetChannelName(i)
+    if id and id > 0 and name and string.lower(name) == NETCH then return id end
+  end
+  return nil
+end
+
+local function NetCountUsers()
+  local now = GetTime()
+  local n = 0
+  for k, t in pairs(netSeen) do
+    if now - t > NET_WINDOW then netSeen[k] = nil else n = n + 1 end
+  end
+  netCount = n
+  return n
+end
+
+function GM.NetMessage(sender, text)
+  if not DB or not DB.net then return end
+  if not sender or not text then return end
+  if string.find(text, "^WGF1:") then netSeen[sender] = GetTime() end
+end
+
+local function NetTick()
+  if not DB then return end
+  local now = GetTime()
+  if not DB.net then return end
+  if netJoinAt and now >= netJoinAt then
+    netJoinAt = nil
+    JoinChannelByName(NETCH)
+    netNext = now + 8 + math.random(0, 10)
+  end
+  if netNext and now >= netNext then
+    local id = NetId()
+    if id then
+      SendChatMessage("WGF1:" .. VERSION, "CHANNEL", nil, id)
+      netNext = now + NET_EVERY + math.random(0, 60)
+    else
+      netNext = now + 20          -- channel not ready yet, try again soon
+    end
+  end
+  local myName = UnitName("player")
+  if myName then netSeen[myName] = now end
+  NetCountUsers()
+end
+
+local function NetStart()
+  if DB and DB.net and not netJoinAt and not NetId() then
+    netJoinAt = GetTime() + 25     -- let the server channels come up first
+  end
+end
+
+local function NetStop()
+  netJoinAt = nil
+  netNext = nil
+  netSeen = {}
+  if NetId() then LeaveChannelByName(NETCH) end
+end
+
+-- keep the hidden channel out of every chat window
+local oldChatOnEvent = ChatFrame_OnEvent
+if oldChatOnEvent then
+  ChatFrame_OnEvent = function(ev)
+    if ev == "CHAT_MSG_CHANNEL" or ev == "CHAT_MSG_CHANNEL_NOTICE" or ev == "CHAT_MSG_CHANNEL_NOTICE_USER"
+       or ev == "CHAT_MSG_CHANNEL_JOIN" or ev == "CHAT_MSG_CHANNEL_LEAVE" then
+      local ch = string.lower((arg9 and tostring(arg9)) or (arg4 and tostring(arg4)) or "")
+      if string.find(ch, NETCH, 1, true) then return end
+    end
+    return oldChatOnEvent(ev)
+  end
+end
+
 local function Help()
   Print("v" .. VERSION .. " - commands:")
   Print("/wgf : open or close the window (also /groupe, /rg)")
@@ -1288,10 +1379,11 @@ local function Help()
   Print("/wgf alert on|off : message and sound for a group that fits your level")
   Print("/wgf duration <minutes> : how long messages stay in the list")
   Print("/wgf button on|off : minimap button")
+  Print("/wgf users on|off : small anonymous user counter (hidden channel, shows only addon users)")
   Print("/wgf clear : empty the list")
 end
 
-local ALIAS = { canal = "channel", donjon = "dungeon", alerte = "alert", duree = "duration", bouton = "button", vider = "clear", aide = "help" }
+local ALIAS = { canal = "channel", donjon = "dungeon", alerte = "alert", duree = "duration", bouton = "button", vider = "clear", aide = "help", utilisateurs = "users" }
 
 local function Slash(msg)
   if not DB then return end
@@ -1354,6 +1446,11 @@ local function Slash(msg)
     if ui.mmb then
       if DB.minimap then ui.mmb:Show() else ui.mmb:Hide() end
     end
+  elseif cmd == "users" then
+    DB.net = (rest ~= "off")
+    if DB.net then NetStart() else NetStop() end
+    Print("User counter " .. (DB.net and "on" or "off"))
+    Update()
   elseif cmd == "clear" then
     list = {}
     selected = nil
@@ -1385,8 +1482,12 @@ driver:SetScript("OnEvent", function()
       BuildMinimapButton()
       Update()
     end
+    NetStart()
   elseif event == "CHAT_MSG_CHANNEL" then
-    if DB and arg1 and arg2 and ChannelOk(arg4, arg9) then
+    local chn = string.lower((arg9 and tostring(arg9)) or "")
+    if chn == NETCH then
+      GM.NetMessage(arg2, arg1)
+    elseif DB and arg1 and arg2 and ChannelOk(arg4, arg9) then
       GM.Add(arg2, arg1)
     end
   end
@@ -1398,6 +1499,7 @@ driver:SetScript("OnUpdate", function()
   lastTick = now
   Purge()
   AutoTick()
+  NetTick()
   Update()
 end)
 
