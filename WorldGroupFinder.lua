@@ -242,6 +242,17 @@ local function Visible()
       table.insert(out, e)
     end
   end
+  -- order: dungeon level ascending (unknown level last), then dungeon, then newest first
+  table.sort(out, function(a, b)
+    local am, bm = a.min or 999, b.min or 999
+    if am ~= bm then return am < bm end
+    local ax, bx = a.max or 999, b.max or 999
+    if ax ~= bx then return ax < bx end
+    local ad, bd = a.dungeon or "", b.dungeon or ""
+    if ad ~= bd then return ad < bd end
+    if a.t ~= b.t then return a.t > b.t end
+    return (a.name or "") < (b.name or "")
+  end)
   return out
 end
 
@@ -523,10 +534,20 @@ local function Update()
       else
         row.tag:SetTextColor(1, 0.84, 0.48); row.strip:SetTexture(0.95, 0.76, 0.29, 1)
       end
-      local title = e.dungeon or "Dungeon not specified"
-      if e.min then title = title .. " " .. e.min .. "-" .. e.max end
-      row.title:SetText(title)
-      row.msg:SetText(Cut(e.msg, 74))
+      row.title:SetText(e.dungeon or "Dungeon not specified")
+      if e.min then
+        if e.min == e.max then row.lvl:SetText("" .. e.min) else row.lvl:SetText(e.min .. "-" .. e.max) end
+        local pl = UnitLevel("player") or 1
+        if pl >= e.min - 1 and pl <= e.max then
+          row.lvl:SetTextColor(0.45, 0.9, 0.5)
+        else
+          row.lvl:SetTextColor(0.75, 0.68, 0.45)
+        end
+      else
+        row.lvl:SetText("?")
+        row.lvl:SetTextColor(0.5, 0.5, 0.55)
+      end
+      row.msg:SetText(Cut(e.msg, 58))
       row.roles:SetText(RolesText(e))
       row.who:SetText(e.name)
       row.age:SetText(Age(now - e.t))
@@ -911,9 +932,9 @@ local function Build()
   hint:SetTextColor(0.55, 0.55, 0.6)
 
   -- column headers
-  local hx = { 28, 70, 382, 472 }
-  local ht = { "TYPE", "DUNGEON - MESSAGE", "ROLES", "PLAYER" }
-  for i = 1, 4 do
+  local hx = { 28, 70, 324, 382, 472 }
+  local ht = { "TYPE", "DUNGEON - MESSAGE", "LVL", "ROLES", "PLAYER" }
+  for i = 1, 5 do
     local h = MakeText(f, "GameFontNormalSmall", "TOPLEFT", f, hx[i], -177, 180, 10)
     h:SetText(ht[i])
     h:SetTextColor(0.62, 0.55, 0.38)
@@ -946,8 +967,9 @@ local function Build()
     r.hl:Hide()
     r.strip = Line(r, "ARTWORK", 0.4, 0.62, 1, 1, "TOPLEFT", "BOTTOMLEFT", 3, nil)
     r.tag = MakeText(r, "GameFontNormalSmall", "TOPLEFT", r, 12, -11, 36, 12)
-    r.title = MakeText(r, "GameFontHighlight", "TOPLEFT", r, 54, -4, 306, 14)
-    r.msg = MakeText(r, "GameFontHighlightSmall", "TOPLEFT", r, 54, -19, 306, 12)
+    r.title = MakeText(r, "GameFontHighlight", "TOPLEFT", r, 54, -4, 250, 14)
+    r.msg = MakeText(r, "GameFontHighlightSmall", "TOPLEFT", r, 54, -19, 250, 12)
+    r.lvl = MakeText(r, "GameFontNormalSmall", "TOPLEFT", r, 308, -11, 54, 12)
     r.msg:SetTextColor(0.72, 0.72, 0.75)
     r.roles = MakeText(r, "GameFontNormalSmall", "TOPLEFT", r, 366, -11, 90, 12)
     r.who = MakeText(r, "GameFontHighlight", "TOPLEFT", r, 456, -10, 110, 14)
