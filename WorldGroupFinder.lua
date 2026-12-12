@@ -81,6 +81,23 @@ local DUN = {
   { "DM (Deadmines or Dire Maul)", nil, nil, "dm" },
 }
 
+-- dungeon list sorted by ascending level (for the dropdowns); entries without level go last
+local DUNS = {}
+do
+  local idx = {}
+  for i = 1, table.getn(DUN) do
+    table.insert(DUNS, DUN[i])
+    idx[DUN[i]] = i
+  end
+  table.sort(DUNS, function(a, b)
+    local am, bm = a[2] or 999, b[2] or 999
+    if am ~= bm then return am < bm end
+    local ax, bx = a[3] or 999, b[3] or 999
+    if ax ~= bx then return ax < bx end
+    return idx[a] < idx[b]
+  end)
+end
+
 local R_TANK = "tank|tanks|tanky|mt|off tank|offtank|tanque"
 local R_HEAL = "heal|heals|healer|healers|soigneur|soigneurs|soin|soins"
 local R_DPS = "dps|dd|dmg|degats|damage"
@@ -346,9 +363,9 @@ local function DunItems()
   local items = {}
   table.insert(items, { label = "All dungeons", count = total, value = nil })
   local with, without = {}, {}
-  for i = 1, table.getn(DUN) do
-    local c = counts[DUN[i][1]] or 0
-    local it = { label = DUN[i][1], count = c, value = DUN[i][1], min = DUN[i][2], max = DUN[i][3], ord = i }
+  for i = 1, table.getn(DUNS) do
+    local c = counts[DUNS[i][1]] or 0
+    local it = { label = DUNS[i][1], count = c, value = DUNS[i][1], min = DUNS[i][2], max = DUNS[i][3], ord = i }
     if c > 0 then table.insert(with, it) else table.insert(without, it) end
   end
   table.sort(with, function(a, b)
@@ -814,14 +831,14 @@ end
 
 local function UpdateDropdown2()
   if not ui.dd2 then return end
-  local n = table.getn(DUN)
+  local n = table.getn(DUNS)
   local maxO = n - DROWS
   if maxO < 0 then maxO = 0 end
   if d2Offset > maxO then d2Offset = maxO end
   if d2Offset < 0 then d2Offset = 0 end
   for i = 1, DROWS do
     local row = ui.dd2Rows[i]
-    local it = DUN[d2Offset + i]
+    local it = DUNS[d2Offset + i]
     if it then
       row.item = it
       row.name:SetText(it[1])
