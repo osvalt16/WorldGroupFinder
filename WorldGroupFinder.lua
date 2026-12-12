@@ -42,7 +42,7 @@ local DUN = {
   { "The Stockade (Stocks)", 24, 32, "stocks|stock|stockade|stockades|prison" },
   { "Dragonmaw Retreat", 25, 34, "dragonmaw retreat|dragonmaw|dragon maw|dmr" },
   { "Gnomeregan (Gnomer)", 29, 38, "gnomer|gnomeregan|gnomeragan|gnomeregon" },
-  { "Razorfen Kraul (RFK)", 30, 40, "rfk|kraul|krall|kraal|razorfen kraul|razorfen krall" },
+  { "Razorfen Kraul (RFK)", 30, 40, "rfk|rk|kraul|krall|kraal|razorfen kraul|razorfen krall" },
   { "Crescent Grove", 32, 38, "crescent grove|crescent|cg" },
   { "Scarlet Monastery - Graveyard", 26, 36, "gy|smgy|graveyard|cimetiere" },
   { "Scarlet Monastery - Library", 29, 39, "lib|smlib|library|bibliotheque" },
@@ -176,6 +176,20 @@ local function DetectClass(t)
   return nil
 end
 
+-- true when a class/spec name appears before "lf": "resto shaman lf ubrs" (a player advertising himself)
+local function ClassBeforeLF(t)
+  local h = " " .. t .. " "
+  local q = string.find(h, " lf ", 1, true)
+  if not q then return false end
+  for i = 1, table.getn(CLS) do
+    for k in string.gfind(CLS[i][3], "[^|]+") do
+      local p = string.find(h, " " .. k .. " ", 1, true)
+      if p and p < q then return true end
+    end
+  end
+  return false
+end
+
 function GM.Parse(msg)
   if not msg or msg == "" then return nil end
   local t = Norm(msg)
@@ -212,8 +226,12 @@ function GM.Parse(msg)
     if any then
       kind = "LFM"
     elseif dun then
-      kind = "LFM"
-      both = true
+      if ClassBeforeLF(t) then
+        kind = "LFG"
+      else
+        kind = "LFM"
+        both = true
+      end
     end
   end
   if not kind and dun and not any and not Has(t, K_SELL) then
