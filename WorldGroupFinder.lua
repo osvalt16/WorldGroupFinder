@@ -536,6 +536,23 @@ local function UpdateBadge()
   end
 end
 
+-- scrollbar thumb of a dropdown list: sb = { track = frame, thumb = texture }
+local function SetThumb(sb, off, n)
+  if not sb then return end
+  local th = 22 * DROWS
+  if n <= DROWS then
+    sb.thumb:Hide()
+    return
+  end
+  local h = math.floor(th * DROWS / n)
+  if h < 16 then h = 16 end
+  local y = math.floor((th - h) * off / (n - DROWS))
+  sb.thumb:ClearAllPoints()
+  sb.thumb:SetPoint("TOP", sb.track, "TOP", 0, -y)
+  sb.thumb:SetHeight(h)
+  sb.thumb:Show()
+end
+
 local function UpdateDropdown()
   if not ui.dd then return end
   local items = DunItems()
@@ -564,6 +581,8 @@ local function UpdateDropdown()
       row:Hide()
     end
   end
+  ui.ddN = n
+  SetThumb(ui.ddSB, dOffset, n)
 end
 
 local function TopDungeons(n)
@@ -874,6 +893,8 @@ local function UpdateDropdown2()
       row:Hide()
     end
   end
+  ui.dd2N = n
+  SetThumb(ui.dd2SB, d2Offset, n)
 end
 
 function GM.Toggle()
@@ -1297,6 +1318,37 @@ local function Build()
     UpdateDropdown()
   end)
   dd:Hide()
+  local function MakeScrollBar(parent, key, getOff, setOff, getN, refresh)
+    local tr = CreateFrame("Button", nil, parent)
+    tr:SetWidth(6)
+    tr:SetHeight(22 * DROWS)
+    tr:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -2, -6)
+    tr:SetFrameLevel(parent:GetFrameLevel() + 2)
+    local bg = tr:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints(tr)
+    bg:SetTexture(0.12, 0.12, 0.14, 1)
+    local th = tr:CreateTexture(nil, "ARTWORK")
+    th:SetWidth(6)
+    th:SetTexture(0.78, 0.62, 0.22, 1)
+    local sb = { track = tr, thumb = th }
+    local function Seek()
+      local n = getN()
+      local maxO = n - DROWS
+      if maxO < 1 then return end
+      local x, y = GetCursorPosition()
+      local sc = tr:GetEffectiveScale()
+      local frac = (tr:GetTop() - y / sc) / (22 * DROWS)
+      if frac < 0 then frac = 0 end
+      if frac > 1 then frac = 1 end
+      setOff(math.floor(frac * maxO + 0.5))
+      refresh()
+    end
+    tr:SetScript("OnMouseDown", function() this.drag = true; Seek() end)
+    tr:SetScript("OnMouseUp", function() this.drag = nil end)
+    tr:SetScript("OnUpdate", function() if this.drag then Seek() end end)
+    ui[key] = sb
+  end
+  MakeScrollBar(dd, "ddSB", function() return dOffset end, function(v) dOffset = v end, function() return ui.ddN or 0 end, UpdateDropdown)
   ui.ddRows = {}
   for i = 1, DROWS do
     local r = CreateFrame("Button", nil, dd)
@@ -1304,6 +1356,11 @@ local function Build()
     r:SetHeight(22)
     r:SetPoint("TOPLEFT", dd, "TOPLEFT", 6, -6 - (i - 1) * 22)
     r:SetFrameLevel(dd:GetFrameLevel() + 1)
+    r:EnableMouseWheel(true)
+    r:SetScript("OnMouseWheel", function()
+      if arg1 > 0 then dOffset = dOffset - 2 else dOffset = dOffset + 2 end
+      UpdateDropdown()
+    end)
     r.sel = Fill(r, "BORDER", 0.95, 0.76, 0.29, 0.2)
     r.sel:Hide()
     r.hl = Fill(r, "ARTWORK", 1, 1, 1, 0.08)
@@ -1342,6 +1399,7 @@ local function Build()
     UpdateDropdown2()
   end)
   d2:Hide()
+  MakeScrollBar(d2, "dd2SB", function() return d2Offset end, function(v) d2Offset = v end, function() return ui.dd2N or 0 end, UpdateDropdown2)
   ui.dd2Rows = {}
   for i = 1, DROWS do
     local r = CreateFrame("Button", nil, d2)
@@ -1349,6 +1407,11 @@ local function Build()
     r:SetHeight(22)
     r:SetPoint("TOPLEFT", d2, "TOPLEFT", 6, -6 - (i - 1) * 22)
     r:SetFrameLevel(d2:GetFrameLevel() + 1)
+    r:EnableMouseWheel(true)
+    r:SetScript("OnMouseWheel", function()
+      if arg1 > 0 then d2Offset = d2Offset - 2 else d2Offset = d2Offset + 2 end
+      UpdateDropdown2()
+    end)
     r.sel = Fill(r, "BORDER", 0.95, 0.76, 0.29, 0.2)
     r.sel:Hide()
     r.hl = Fill(r, "ARTWORK", 1, 1, 1, 0.08)
