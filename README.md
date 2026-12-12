@@ -8,6 +8,8 @@ Also searched as: OctoWoW addon, OctoWoW LFG addon, OctoWoW group finder, OctoWo
 
 ![status](https://img.shields.io/badge/WoW-1.12%20Vanilla-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
+![World Group Finder window](docs/screenshot.webp)
+
 ## Features
 
 - **Two lists**: *Groups looking for players* (LFM) and *Players looking for a group* (LFG), with a visible scrollbar (mouse wheel or drag).
