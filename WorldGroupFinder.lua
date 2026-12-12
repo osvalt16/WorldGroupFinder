@@ -1,9 +1,9 @@
--- World Group Finder 1.2: group finder built on the World channel (1.12 client / Lua 5.0)
+-- World Group Finder 1.3: group finder built on the World channel (1.12 client / Lua 5.0)
 -- No dependencies. Command: /wgf  (help: /wgf help)
 
 WorldGroupFinder = {}
 local GM = WorldGroupFinder
-local VERSION = "1.2"
+local VERSION = "1.3"
 
 local DEFAULTS = { channel = "world", ttl = 600, angle = 45, minimap = true, mine = false, alert = false, role = "all", net = true, showall = false }
 local DB = nil
