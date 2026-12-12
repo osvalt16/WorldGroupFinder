@@ -21,6 +21,7 @@ Also searched as: OctoWoW addon, OctoWoW LFG addon, OctoWoW group finder, OctoWo
 - **Auto-repost** (optional checkbox): re-sends your ad every 2 minutes and stops when your group is full.
 - One-click **Whisper** and **Invite**, alert sound when a group fits you, minimap button.
 - Understands English and French ads, and the usual abbreviations (RFC, VC, DM, BRD, UBRS, LBRS, Strat, Scholo, ZG, MC, BWL, AQ, Naxx, Kara...).
+- **Automatic World channel**: the addon joins World after login and rejoins it if you leave, so the list always fills (`/wgf autojoin off` to disable).
 - **Missed-ads log** (`/wgf missed`): ads that look like a search but were not recognised are saved, so keywords can be added in the next version.
 
 ## Install
@@ -39,7 +40,7 @@ To update later: `git pull` inside the `WorldGroupFinder` folder.
 3. Rename the unzipped folder `WorldGroupFinder-main` to `WorldGroupFinder` and put it in `<game folder>\Interface\AddOns\`
    (you must end up with `Interface\AddOns\WorldGroupFinder\WorldGroupFinder.toc`).
 4. Start the game and make sure the addon is ticked on the character select screen.
-5. Join the channel in game: `/join World`
+5. The addon joins the World channel for you about 30 seconds after login (or type `/join World` yourself)
 
 ## Usage
 
@@ -60,6 +61,7 @@ To update later: `git pull` inside the `WorldGroupFinder` folder.
 /wgf alert on|off          alert when a group fits your level
 /wgf duration <minutes>    how long ads are kept (1-60, default 10)
 /wgf button on|off         show / hide the minimap button
+/wgf autojoin on|off       join the World channel automatically and rejoin it if you leave (default on)
 /wgf users on|off          small green dot with the number of addon users online (default on)
 /wgf all on|off            show every ad, even those without a recognised dungeon
 /wgf missed                show the last unrecognised ads that were saved  (/wgf missed clear to empty)
