@@ -5,7 +5,7 @@ WorldGroupFinder = {}
 local GM = WorldGroupFinder
 local VERSION = "1.2"
 
-local DEFAULTS = { channel = "world", ttl = 600, angle = 45, minimap = true, mine = false, alert = false, role = "all", net = true }
+local DEFAULTS = { channel = "world", ttl = 600, angle = 45, minimap = true, mine = false, alert = false, role = "all", net = true, showall = false }
 local DB = nil
 local list = {}          -- messages recus, le plus recent en premier
 local tab = "LFM"        -- onglet affiche : LFM (groupes qui cherchent) ou LFG (joueurs dispo)
@@ -73,8 +73,8 @@ local DUN = {
   { "Karazhan Crypt (Kara Crypt)", 58, 60, "karazhan crypt|karazhan crypts|kara crypt|kara crypts|karacrypt|crypt" },
   { "Black Morass", 60, 60, "black morass|the black morass|blackmorass|morass|bm morass" },
   { "Stormwind Vault", 60, 60, "stormwind vault|stormwind vaults|sw vault|swv|vault" },
-  { "Lower Karazhan Halls (Kara10)", 60, 60, "lower karazhan halls|lower karazhan|lower kara|lkh|kara10|kara 10|lower halls" },
-  { "Tower of Karazhan (Kara40)", 60, 60, "tower of karazhan|upper karazhan|upper kara|kara40|kara 40|ukh" },
+  { "Lower Karazhan Halls (Kara10)", 60, 60, "lower karazhan halls|lower karazhan|lower kara|lkh|kara10|kara 10|k10|k 10|lower halls" },
+  { "Tower of Karazhan (Kara40)", 60, 60, "tower of karazhan|upper karazhan|upper kara|kara40|kara 40|k40|k 40|ukh" },
   { "Emerald Sanctum (ES)", 60, 60, "emerald sanctum|emerald|es40" },
   { "Karazhan (Kara)", 60, 60, "karazhan|kara" },
   { "DM (Deadmines or Dire Maul)", nil, nil, "dm" },
@@ -84,7 +84,7 @@ local R_TANK = "tank|tanks|tanky|mt|off tank|offtank|tanque"
 local R_HEAL = "heal|heals|healer|healers|soigneur|soigneurs|soin|soins"
 local R_DPS = "dps|dd|dmg|degats|damage"
 
-local K_LFM = "lfm|lf1m|lf2m|lf3m|lf4m|lf5m|lfxm|need|needs|needed|besoin|recrute|recrutons"
+local K_LFM = "lfm|lf1m|lf2m|lf3m|lf4m|lf5m|lfxm|need|needs|needed|besoin|recrute|recrutons|hosting|hosts"
 local K_LFG = "lfg|lfgroup|lf group|lf party|lf run|lf dungeon|lf instance|cherche groupe|recherche groupe|cherche un groupe|cherche une party|cherche party|cherche donjon|cherche instance|recherche party"
 local K_WEAK = "lf|cherche|recherche|rech"
 local K_HINT = "go|run|inv|pm|msg|w|whisper|fast|speed|up|now"
@@ -161,20 +161,26 @@ end
 function GM.Parse(msg)
   if not msg or msg == "" then return nil end
   local t = Norm(msg)
+  -- same text with letters and digits separated: "1tank/2healer" -> "1 tank 2 healer", "bwl25" -> "bwl 25"
+  local t2 = string.gsub(string.gsub(t, "(%a)(%d)", "%1 %2"), "(%d)(%a)", "%1 %2")
 
   local dun = nil
-  for i = 1, table.getn(DUN) do
-    if Has(t, DUN[i][4]) then
-      dun = DUN[i]
-      break
+  for pass = 1, 2 do
+    local tt = (pass == 1) and t or t2
+    for i = 1, table.getn(DUN) do
+      if Has(tt, DUN[i][4]) then
+        dun = DUN[i]
+        break
+      end
     end
+    if dun then break end
   end
 
   local roles = {}
   local any = false
-  if Has(t, R_TANK) then roles.tank = true; any = true end
-  if Has(t, R_HEAL) then roles.heal = true; any = true end
-  if Has(t, R_DPS) then roles.dps = true; any = true end
+  if Has(t, R_TANK) or Has(t2, R_TANK) then roles.tank = true; any = true end
+  if Has(t, R_HEAL) or Has(t2, R_HEAL) then roles.heal = true; any = true end
+  if Has(t, R_DPS) or Has(t2, R_DPS) then roles.dps = true; any = true end
 
   if Has(t, K_GUILD) and not dun then return nil end
 
@@ -213,8 +219,8 @@ function GM.Parse(msg)
   if not any then
     if kind == "LFG" and cls then
       -- class only (ambiguous): shown, role unknown
-    elseif kind == "LFM" and not both and dun and Has(t, "lfm|lf1m|lf2m|lf3m|lf4m|lf5m|lfxm") then
-      -- "LFM <dungeon>" with no role = looking for every role
+    elseif kind == "LFM" and not both and dun and (Has(t, "lfm|lf1m|lf2m|lf3m|lf4m|lf5m|lfxm|hosting|hosts") or DetectClass(t)) then
+      -- "LFM <dungeon>" with no role = looking for every role (or only classes named: "need priests")
     else
       return nil
     end
@@ -288,7 +294,7 @@ end
 local function PassBase(e)
   local okRole = (DB.role == "all") or e.roles[DB.role] or (not e.anyRole)
   local okLvl = (not DB.mine) or MatchesLevel(e)
-  return okRole and okLvl and e.dungeon ~= nil   -- ads without a recognised dungeon are not listed
+  return okRole and okLvl and (e.dungeon ~= nil or DB.showall)   -- ads without a recognised dungeon are hidden unless /wgf all on
 end
 
 local function DunOk(e)
@@ -851,9 +857,26 @@ local function CleanMsg(m)
   return m
 end
 
+-- Messages that look like a group search but whose dungeon was not recognised are kept
+-- (saved between sessions) so the keyword lists can be improved. /wgf missed to see them.
+local MAXMISSED = 150
+local function LogMissed(msg)
+  if not DB or string.len(msg) > 255 then return end
+  local t = Norm(msg)
+  if not (Has(t, K_LFM) or Has(t, K_LFG) or Has(t, K_WEAK)) then return end
+  if Has(t, K_SELL) then return end
+  DB.missed = DB.missed or {}
+  for i = 1, table.getn(DB.missed) do
+    if DB.missed[i] == msg then return end
+  end
+  table.insert(DB.missed, msg)
+  while table.getn(DB.missed) > MAXMISSED do table.remove(DB.missed, 1) end
+end
+
 function GM.Add(name, msg)
   msg = CleanMsg(msg)
   local p = GM.Parse(msg)
+  if not p or not p.dungeon then LogMissed(msg) end
   if not p then return end
   local i = table.getn(list)
   while i >= 1 do
@@ -1496,6 +1519,8 @@ local function Help()
   Print("/wgf alert on|off : message and sound for a group that fits your level")
   Print("/wgf duration <minutes> : how long messages stay in the list")
   Print("/wgf button on|off : minimap button")
+  Print("/wgf missed [clear] : ads that looked like a group search but were not recognised (saved for improving the addon)")
+  Print("/wgf all on|off : also list ads whose dungeon is not recognised (off by default)")
   Print("/wgf users on|off : small anonymous user counter (hidden channel, shows only addon users)")
   Print("/wgf clear : empty the list")
 end
@@ -1563,6 +1588,19 @@ local function Slash(msg)
     if ui.mmb then
       if DB.minimap then ui.mmb:Show() else ui.mmb:Hide() end
     end
+  elseif cmd == "missed" then
+    if rest == "clear" then
+      DB.missed = {}
+      Print("Unrecognised ads list cleared")
+    else
+      local n = DB.missed and table.getn(DB.missed) or 0
+      Print(n .. " unrecognised ad(s) saved. Show the last ones below; the full list is saved on disk (send it to the author).")
+      for i = math.max(1, n - 4), n do Print("- " .. Cut(DB.missed[i], 100)) end
+    end
+  elseif cmd == "all" or cmd == "tout" then
+    DB.showall = (rest == "on")
+    Update()
+    Print("Unrecognised-dungeon ads " .. (DB.showall and "shown" or "hidden"))
   elseif cmd == "users" then
     DB.net = (rest ~= "off")
     if DB.net then NetStart() else NetStop() end
