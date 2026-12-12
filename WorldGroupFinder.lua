@@ -357,13 +357,13 @@ local function FilterLabel()
   return dunFilter
 end
 
--- short name for ads : "The Deadmines (DM/VC)" -> "VC"
+-- short name for ads : "The Deadmines (DM/VC)" -> "DM"
 local function ShortName(name)
   if string.find(name, "^Dire Maul") then return "DM" end
   local s, e, inner = string.find(name, "%(([^%)]+)%)")
   if inner then
     local ab = nil
-    for tok in string.gfind(inner, "[^/]+") do ab = tok end   -- last alternative: "DM/VC" -> "VC"
+    for tok in string.gfind(inner, "[^/]+") do ab = ab or tok end   -- first alternative: "DM/VC" -> "DM"
     if ab and string.find(ab, "^%u[%w']*$") then return ab end
   end
   local base = string.gsub(name, " %(.*$", "")
