@@ -40,7 +40,7 @@ local DUN = {
   { "Shadowfang Keep (SFK)", 22, 30, "sfk|shadowfang|shadow fang|ombrecroc" },
   { "Blackfathom Deeps (BFD)", 24, 32, "bfd|blackfathom|black fathom|fathom|brassenoire" },
   { "The Stockade (Stocks)", 24, 32, "stocks|stock|stockade|stockades|prison" },
-  { "Dragonmaw Retreat", 25, 34, "dragonmaw retreat|dragonmaw|dragon maw|dmr" },
+  { "Dragonmaw Retreat", 25, 34, "dragonmaw retreat|dragonmaw|dragaonmaw|dragon maw|dmr" },
   { "Gnomeregan (Gnomer)", 29, 38, "gnomer|gnomeregan|gnomeragan|gnomeregon" },
   { "Razorfen Kraul (RFK)", 30, 40, "rfk|rk|kraul|krall|kraal|razorfen kraul|razorfen krall" },
   { "Crescent Grove", 32, 38, "crescent grove|crescent|cresent grove|cresent|cg" },
