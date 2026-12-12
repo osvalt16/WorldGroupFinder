@@ -467,6 +467,7 @@ local function Restyle(b)
     end
     tx = { 0.9, 0.9, 0.9 }
   end
+  if b.tint and not b.dis then tx = b.tint end   -- role buttons keep their role colour
   b.bg:SetTexture(bg[1], bg[2], bg[3], 1)
   SetBorder(b.edges, bd[1], bd[2], bd[3], 1)
   b.label:SetTextColor(tx[1], tx[2], tx[3])
@@ -1011,6 +1012,8 @@ local function Build()
   for i = 1, 4 do
     local b = Btn(f, 56, 22, rl[i], 56 + (i - 1) * 60, -106)
     b.role = rk[i]
+    b.tint = ROLE_RGB[rk[i]]
+    Restyle(b)
     b:SetScript("OnClick", function() DB.role = this.role; offset = 0; Update() end)
     ui.roleBtn[i] = b
   end
