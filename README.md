@@ -54,6 +54,7 @@ To update later: `git pull` inside the `WorldGroupFinder` folder.
 /wgf alert on|off          alert when a group fits your level
 /wgf duration <minutes>    how long ads are kept (1-60, default 10)
 /wgf button on|off         show / hide the minimap button
+/wgf users on|off          small "N online" counter of addon users (default on)
 /wgf clear                 empty the list
 /wgf help                  list the commands
 ```
@@ -64,6 +65,7 @@ To update later: `git pull` inside the `WorldGroupFinder` folder.
 - Ads are recognised by keywords; a badly written ad can be misclassified or ignored.
 - Dungeon levels are the original Vanilla ones. Custom-server dungeons are recognised by name but never hidden by the level filter.
 - **Auto-repost**: use it sparingly and follow your server's chat rules. Repeated ads can get you muted.
+- **User counter**: the addon joins a hidden chat channel (`wgfnet`, never shown in your chat) and announces your character name and addon version every ~5 minutes, only to count how many people use it. Nothing else is sent. Turn it off with `/wgf users off`.
 - Settings are saved in `WorldGroupFinderDB`. To uninstall, delete the folder.
 
 ## Troubleshooting
