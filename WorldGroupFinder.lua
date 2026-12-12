@@ -71,12 +71,13 @@ local DUN = {
   { "Temple of Ahn'Qiraj (AQ40)", 60, 60, "aq40|aq 40|temple ahn qiraj|temple of ahn qiraj|temple d ahn qiraj|temple of aq|ahn qiraj|anh qiraj|ahnqiraj|cthun|c thun" },
   { "Naxxramas (Naxx)", 60, 60, "naxx|naxxramas|naxramas" },
   { "Karazhan Crypt (Kara Crypt)", 58, 60, "karazhan crypt|karazhan crypts|kara crypt|kara crypts|karacrypt|crypt" },
-  { "Black Morass", 60, 60, "black morass|the black morass|blackmorass|morass|bm morass" },
+  { "Black Morass", 60, 60, "black morass|the black morass|blackmorass|morass|bm morass|bm" },
   { "Stormwind Vault", 60, 60, "stormwind vault|stormwind vaults|sw vault|swv|vault" },
   { "Lower Karazhan Halls (Kara10)", 60, 60, "lower karazhan halls|lower karazhan|lower kara|lkh|kara10|kara 10|k10|k 10|lower halls" },
   { "Tower of Karazhan (Kara40)", 60, 60, "tower of karazhan|upper karazhan|upper kara|kara40|kara 40|k40|k 40|ukh" },
   { "Emerald Sanctum (ES)", 60, 60, "emerald sanctum|emerald|es40" },
   { "Karazhan (Kara)", 60, 60, "karazhan|kara" },
+  { "Hinterland Elites", 46, 51, "hinterland elites|hinterlands elites|hinterland elite|elites hinterland|elites hinterlands|hinterland|hinterlands" },
   { "DM (Deadmines or Dire Maul)", nil, nil, "dm" },
 }
 
@@ -219,6 +220,8 @@ function GM.Parse(msg)
   if not any then
     if kind == "LFG" and cls then
       -- class only (ambiguous): shown, role unknown
+    elseif kind == "LFG" and dun then
+      -- "LFG <dungeon>" with no class: shown, role unknown
     elseif kind == "LFM" and not both and dun and (Has(t, "lfm|lf1m|lf2m|lf3m|lf4m|lf5m|lfxm|hosting|hosts") or DetectClass(t)) then
       -- "LFM <dungeon>" with no role = looking for every role (or only classes named: "need priests")
     else
