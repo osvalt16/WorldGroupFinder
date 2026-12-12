@@ -35,11 +35,11 @@ local ui = {}            -- elements d'interface
 local DUN = {
   { "Ragefire Chasm (RFC)", 13, 18, "rfc|ragefire|rage fire|ragefeu" },
   { "Wailing Caverns (WC)", 15, 25, "wc|wailing|lamentations" },
-  { "The Deadmines (VC)", 18, 23, "vc|deadmines|deadmine|dead mines|mortemines|van cleef|vancleef" },
+  { "The Deadmines (DM/VC)", 18, 23, "vc|deadmines|deadmine|dead mines|mortemines|van cleef|vancleef" },
   { "Shadowfang Keep (SFK)", 22, 30, "sfk|shadowfang|shadow fang|ombrecroc" },
   { "Blackfathom Deeps (BFD)", 24, 32, "bfd|blackfathom|black fathom|fathom|brassenoire" },
-  { "The Stockade", 24, 32, "stocks|stock|stockade|stockades|prison" },
-  { "Gnomeregan", 29, 38, "gnomer|gnomeregan|gnomeragan|gnomeregon" },
+  { "The Stockade (Stocks)", 24, 32, "stocks|stock|stockade|stockades|prison" },
+  { "Gnomeregan (Gnomer)", 29, 38, "gnomer|gnomeregan|gnomeragan|gnomeregon" },
   { "Razorfen Kraul (RFK)", 30, 40, "rfk|kraul|krall|kraal|razorfen kraul|razorfen krall" },
   { "Scarlet Monastery - Graveyard", 26, 36, "gy|smgy|graveyard|cimetiere" },
   { "Scarlet Monastery - Library", 29, 39, "lib|smlib|library|bibliotheque" },
@@ -47,26 +47,26 @@ local DUN = {
   { "Scarlet Monastery - Cathedral", 35, 45, "cath|smcath|cathedral|cathedrale" },
   { "Scarlet Monastery (SM)", 28, 45, "sm|scarlet|scarlet monastery|scarlet monestary|scarlet monastry|monastere ecarlate|monastere" },
   { "Razorfen Downs (RFD)", 37, 46, "rfd|razorfen downs|razorfen down|souilles" },
-  { "Uldaman", 41, 51, "uld|ulda|uldaman" },
+  { "Uldaman (Uld)", 41, 51, "uld|ulda|uldaman" },
   { "Zul'Farrak (ZF)", 44, 54, "zf|zul farrak|zulfarrak|zul farak|zulfarak" },
-  { "Maraudon", 46, 55, "mara|maraudon|maradon|mauradon|mara princess|princess run" },
+  { "Maraudon (Mara)", 46, 55, "mara|maraudon|maradon|mauradon|mara princess|princess run" },
   { "Sunken Temple (ST)", 50, 60, "st|sunken|sunken temple|atal hakkar|atalhakkar|temple englouti" },
   { "Blackrock Depths (BRD)", 52, 60, "brd|blackrock depths|blackrock depth|profondeurs de blackrock" },
   { "Lower Blackrock Spire (LBRS)", 55, 60, "lbrs|lrbs|lower blackrock|lower brs|lower spire|bas du pic" },
   { "Upper Blackrock Spire (UBRS)", 58, 60, "ubrs|upper blackrock|upper brs|upper spire|haut du pic|rend|jed" },
-  { "Stratholme", 58, 60, "strat|strats|stratholme|stratholm|strath|ud|baron" },
-  { "Scholomance", 58, 60, "scholo|scholomance|scholomence|schol|sholo|scolo" },
-  { "Dire Maul (DM)", 58, 60, "dme|dmw|dmn|dmt|dm e|dm w|dm n|dm east|dm west|dm north|dire maul|diremaul|dire|hache tripes|hachetripes|tribut|tribute|trib|gordok" },
-  { "Onyxia's Lair", 60, 60, "ony|onyxia|onyxie" },
+  { "Stratholme (Strat)", 58, 60, "strat|strats|stratholme|stratholm|strath|ud|baron" },
+  { "Scholomance (Scholo)", 58, 60, "scholo|scholomance|scholomence|schol|sholo|scolo" },
+  { "Dire Maul (DME/DMW/DMN)", 58, 60, "dme|dmw|dmn|dmt|dm e|dm w|dm n|dm east|dm west|dm north|dire maul|diremaul|dire|hache tripes|hachetripes|tribut|tribute|trib|gordok" },
+  { "Onyxia's Lair (Ony)", 60, 60, "ony|onyxia|onyxie" },
   { "Molten Core (MC)", 60, 60, "mc|molten core|molten|coeur du magma|ragnaros" },
   { "Blackwing Lair (BWL)", 60, 60, "bwl|blackwing|blackwing lair|aile noire|nefarian" },
   { "Zul'Gurub (ZG)", 60, 60, "zg|zul gurub|zulgurub|gurub|hakkar" },
   { "Ruins of Ahn'Qiraj (AQ20)", 60, 60, "aq20|aq 20|ruins of ahn qiraj|ruins ahn qiraj|ruins of aq|ruines ahn qiraj|ruines d ahn qiraj|ruines aq|rajaxx|ossirian" },
   { "Temple of Ahn'Qiraj (AQ40)", 60, 60, "aq40|aq 40|temple ahn qiraj|temple of ahn qiraj|temple d ahn qiraj|temple of aq|ahn qiraj|anh qiraj|ahnqiraj|cthun|c thun" },
-  { "Naxxramas", 60, 60, "naxx|naxxramas|naxramas" },
+  { "Naxxramas (Naxx)", 60, 60, "naxx|naxxramas|naxramas" },
   -- dungeons added by Vanilla+ servers: unknown levels, never hidden by the level filter
   { "Gilneas", nil, nil, "gilneas|gilneas city" },
-  { "Karazhan", nil, nil, "karazhan|kara|lkh|lower kara|lower karazhan|karazhan crypt|kara crypt|kara 10|kara10|kara 40|kara40|tower of karazhan" },
+  { "Karazhan (Kara)", 60, 60, "karazhan|kara|lkh|lower kara|lower karazhan|karazhan crypt|kara crypt|kara 10|kara10|kara 40|kara40|tower of karazhan" },
   { "Hateforge Quarry", nil, nil, "hateforge|hateforge quarry|hfq" },
   { "Stormwrought", nil, nil, "stormwrought|stormwrought ruins|stormwrought castle|storm wrought|swr|swc" },
   { "Crescent Grove", nil, nil, "crescent grove|crescent" },
@@ -117,6 +117,43 @@ local function Has(t, keys)
   return nil
 end
 
+
+-- Class / spec shorthand used by players looking for a group (LFG). { label, role, keywords }
+-- role = "tank" | "heal" | "dps" | nil (ambiguous class name alone). Most specific first.
+local CLS = {
+  { "Prot Warrior", "tank", "prot warrior|prot warr|prot war|protwar|warrior tank|warr tank|war tank|fury prot" },
+  { "Prot Paladin", "tank", "prot paladin|prot pala|prot pally|prot pal|protadin|paladin tank|pala tank|pally tank|pal tank" },
+  { "Holy Paladin", "heal", "holy paladin|holy pala|holy pally|holy pal|holypala|paladin heal|paladin healer|pala heal|pala healer|pally heal|pally healer|pal heal" },
+  { "Ret Paladin", "dps", "ret paladin|ret pala|ret pally|ret pal|retadin|retri|retribution|paladin dps|pala dps|pally dps|ret" },
+  { "Shaman Tank", "tank", "shaman tank|sham tank|shammy tank|enh tank" },
+  { "Resto Shaman", "heal", "resto shaman|resto sham|resto shammy|rsham|shaman heal|shaman healer|sham heal|sham healer|shammy heal" },
+  { "Ele Shaman", "dps", "ele shaman|ele sham|elemental shaman|elemental|ele|enhancement|enhance|enh shaman|enh sham|enh|shaman dps|sham dps" },
+  { "Disc Priest", "heal", "disc priest|discipline priest|discipline|disc|holy priest|holy pri|hpriest|priest heal|priest healer|pri heal" },
+  { "Shadow Priest", "dps", "shadow priest|shadow|spriest|sp priest|priest dps|pri dps" },
+  { "Resto Druid", "heal", "resto druid|restoration druid|restoration|resto|rdruid|druid heal|druid healer" },
+  { "Bear Druid", "tank", "bear druid|feral tank|bear tank|druid tank|bear" },
+  { "Balance Druid", "dps", "balance druid|balance|boomkin|boomy|boomie|moonkin|feral dps|cat dps|druid dps" },
+  { "Feral Druid", nil, "feral druid|feral" },
+  { "Holy", "heal", "holy" },
+  { "Arms/Fury Warrior", "dps", "arms warrior|fury warrior|arms|fury|warrior dps|warr dps|war dps|dps warrior|dps warr" },
+  { "BM/MM/SV Hunter", "dps", "beast mastery|marksmanship|marksman|survival hunter|bm hunter|mm hunter|sv hunter|bm|mm|hunter|hunt" },
+  { "Rogue", "dps", "rogue|assassination|subtlety|combat rogue|sub rogue|rogues" },
+  { "Mage", "dps", "mage|arcane mage|fire mage|frost mage|arcane|aoe mage" },
+  { "Warlock", "dps", "warlock|affliction|aff lock|destruction|destro|demo lock|demonology|lock" },
+  { "Warrior", nil, "warrior|warr" },
+  { "Paladin", nil, "paladin|pally|pala" },
+  { "Priest", nil, "priest" },
+  { "Druid", nil, "druid" },
+  { "Shaman", nil, "shaman|shammy" },
+}
+
+local function DetectClass(t)
+  for i = 1, table.getn(CLS) do
+    if Has(t, CLS[i][3]) then return CLS[i] end
+  end
+  return nil
+end
+
 function GM.Parse(msg)
   if not msg or msg == "" then return nil end
   local t = Norm(msg)
@@ -158,7 +195,26 @@ function GM.Parse(msg)
     end
   end
   if not kind then return nil end
-  if not any then return nil end   -- sans role precise (tank / soin / dps) : on n'affiche pas
+
+  local cls = nil
+  if kind == "LFG" then
+    -- a player advertising himself: class (+ spec) tells us the role
+    local c = DetectClass(t)
+    if c then
+      cls = c[1]
+      if c[2] then roles[c[2]] = true; any = true end
+    end
+  end
+
+  if not any then
+    if kind == "LFG" and cls then
+      -- class only (ambiguous): shown, role unknown
+    elseif kind == "LFM" and not both and dun and Has(t, "lfm|lf1m|lf2m|lf3m|lf4m|lf5m|lfxm") then
+      -- "LFM <dungeon>" with no role = looking for every role
+    else
+      return nil
+    end
+  end
 
   return {
     kind = kind,
@@ -167,6 +223,7 @@ function GM.Parse(msg)
     max = dun and dun[3] or nil,
     roles = roles,
     anyRole = any,
+    cls = cls,
     both = both,
   }
 end
@@ -214,7 +271,9 @@ local function RolesText(e)
       s = s .. ROLE_COLOR[r] .. ROLE_LABEL[r] .. "|r"
     end
   end
-  if s == "" then s = "|cff888888-|r" end
+  if s == "" then
+    if e.kind == "LFM" then s = "|cffd8d8d8All|r" else s = "|cff888888-|r" end
+  end
   return s
 end
 
@@ -294,10 +353,15 @@ local function FilterLabel()
   return dunFilter
 end
 
--- short name for ads : "The Deadmines (VC)" -> "VC"
+-- short name for ads : "The Deadmines (DM/VC)" -> "VC"
 local function ShortName(name)
-  local s, e, ab = string.find(name, "%((%u[%w']*)%)")
-  if ab then return ab end
+  if string.find(name, "^Dire Maul") then return "DM" end
+  local s, e, inner = string.find(name, "%(([^%)]+)%)")
+  if inner then
+    local ab = nil
+    for tok in string.gfind(inner, "[^/]+") do ab = tok end   -- last alternative: "DM/VC" -> "VC"
+    if ab and string.find(ab, "^%u[%w']*$") then return ab end
+  end
   local base = string.gsub(name, " %(.*$", "")
   return base
 end
@@ -534,7 +598,7 @@ local function Update()
       else
         row.tag:SetTextColor(1, 0.84, 0.48); row.strip:SetTexture(0.95, 0.76, 0.29, 1)
       end
-      row.title:SetText(e.dungeon or "Dungeon not specified")
+      row.title:SetText(e.cls and ((e.dungeon or "?") .. "  |cffaaaaaa(" .. e.cls .. ")|r") or (e.dungeon or "Dungeon not specified"))
       if e.min then
         if e.min == e.max then row.lvl:SetText("" .. e.min) else row.lvl:SetText(e.min .. "-" .. e.max) end
         local pl = UnitLevel("player") or 1
