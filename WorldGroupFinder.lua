@@ -490,7 +490,21 @@ local function Update()
   BtnText(ui.dunBtn, "Dungeon: " .. FilterLabel())
   if ui.dd:IsShown() then UpdateDropdown() end
   if ui.users then
-    if DB.net and netCount > 0 then ui.users:SetText(netCount .. " online") else ui.users:SetText("") end
+    if DB.net and netCount > 0 then
+      ui.users:SetText("" .. netCount)
+      local w = ui.users:GetStringWidth()
+      if type(w) ~= "number" then w = 8 end
+      ui.dot:ClearAllPoints()
+      ui.dot:SetPoint("RIGHT", ui.users, "RIGHT", -(w + 8), 0)
+      ui.glow:ClearAllPoints()
+      ui.glow:SetPoint("CENTER", ui.dot, "CENTER", 0, 0)
+      ui.dot:Show()
+      ui.glow:Show()
+    else
+      ui.users:SetText("")
+      ui.dot:Hide()
+      ui.glow:Hide()
+    end
   end
   ui.sub:SetText("Channel: " .. (DB.channel == "" and "all" or DB.channel) .. "  -  messages from the last " .. math.floor(DB.ttl / 60) .. " minutes")
 
@@ -832,7 +846,20 @@ local function Build()
   ui.sub = MakeText(f, "GameFontHighlightSmall", "TOPLEFT", f, 16, -31, 560, 12, "LEFT")
   ui.sub:SetTextColor(0.6, 0.6, 0.64)
   ui.users = MakeText(f, "GameFontHighlightSmall", "TOPRIGHT", f, -46, -17, 120, 12, "RIGHT")
-  ui.users:SetTextColor(0.42, 0.42, 0.46)
+  ui.users:SetTextColor(0.55, 0.85, 0.6)
+  ui.glow = f:CreateTexture(nil, "ARTWORK")
+  ui.glow:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
+  ui.glow:SetBlendMode("ADD")
+  ui.glow:SetWidth(22)
+  ui.glow:SetHeight(22)
+  ui.glow:SetVertexColor(0.2, 1, 0.35, 0.55)
+  ui.dot = f:CreateTexture(nil, "OVERLAY")
+  ui.dot:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+  ui.dot:SetWidth(7)
+  ui.dot:SetHeight(7)
+  ui.dot:SetVertexColor(0.25, 1, 0.4, 1)
+  ui.dot:Hide()
+  ui.glow:Hide()
 
   local close = Btn(f, 24, 24, "X", 600, -14)
   close:SetScript("OnClick", function() f:Hide() end)
