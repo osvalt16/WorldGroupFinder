@@ -76,6 +76,7 @@ local DUN = {
   { "Lower Karazhan Halls (Kara10)", 60, 60, "lower karazhan halls|lower karazhan|lower kara|lkh|kara10|kara 10|k10|k 10|lower halls" },
   { "Tower of Karazhan (Kara40)", 60, 60, "tower of karazhan|upper karazhan|upper kara|kara40|kara 40|k40|k 40|ukh" },
   { "Emerald Sanctum (ES)", 60, 60, "emerald sanctum|emerald|es40" },
+  { "Timbermaw Hold (TMH)", 60, 60, "timbermaw hold|timbermaw|tmh" },
   { "Karazhan (Kara)", 60, 60, "karazhan|kara" },
   { "Hinterland Elites", 46, 51, "hinterland elites|hinterlands elites|hinterland elite|elites hinterland|elites hinterlands|hinterland|hinterlands" },
   { "DM (Deadmines or Dire Maul)", nil, nil, "dm" },
