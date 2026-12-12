@@ -78,9 +78,6 @@ local DUN = {
   { "Emerald Sanctum (ES)", 60, 60, "emerald sanctum|emerald|es40" },
   { "Timbermaw Hold (TMH)", 60, 60, "timbermaw hold|timbermaw|tmh" },
   { "Karazhan (Kara)", 60, 60, "karazhan|kara" },
-  { "Hinterland Elites", 46, 51, "hinterland elites|hinterlands elites|hinterland elite|elites hinterland|elites hinterlands|hinterland|hinterlands" },
-  { "Arathi Elites (group quests)", nil, nil, "arathi elites|arathi elite|artahi elites|arathi highlands elites|stromgarde elites|stormgard keep|stormgarde keep|stromgarde keep" },
-  { "Hillsbrad Elites (group quests)", nil, nil, "hillsbrad elites|hillsbrad elite|hillsbrad foothills elites" },
   { "The Terrible Krampus (event boss)", nil, nil, "terrible krampus|krampus" },
   { "DM (Deadmines or Dire Maul)", nil, nil, "dm" },
 }
