@@ -323,7 +323,7 @@ local function RolesText(e)
     end
   end
   if s == "" then
-    if e.kind == "LFM" then s = "|cffd8d8d8All|r" else s = "|cff888888-|r" end
+    if e.kind == "LFM" then s = ROLE_COLOR.tank .. "Tank|r " .. ROLE_COLOR.heal .. "Heal|r " .. ROLE_COLOR.dps .. "DPS|r" else s = "|cff888888-|r" end
   end
   return s
 end
