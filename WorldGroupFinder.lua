@@ -1,11 +1,11 @@
--- World Group Finder 1.3: group finder built on the World channel (1.12 client / Lua 5.0)
+-- World Group Finder 1.4: group finder built on the World channel (1.12 client / Lua 5.0)
 -- No dependencies. Command: /wgf  (help: /wgf help)
 
 WorldGroupFinder = {}
 local GM = WorldGroupFinder
-local VERSION = "1.3"
+local VERSION = "1.4"
 
-local DEFAULTS = { channel = "world", ttl = 600, angle = 45, minimap = true, mine = false, alert = false, role = "all", net = true, showall = false }
+local DEFAULTS = { channel = "world", ttl = 600, angle = 45, minimap = true, mine = false, alert = false, role = "all", net = true, showall = false, autojoin = true }
 local DB = nil
 local list = {}          -- messages recus, le plus recent en premier
 local tab = "LFM"        -- onglet affiche : LFM (groupes qui cherchent) ou LFG (joueurs dispo)
@@ -1652,6 +1652,36 @@ local function NetStop()
   if NetId() then LeaveChannelByName(NETCH) end
 end
 
+-- Automatically join the World channel after login (so the list works out of the box)
+local WORLD_NAME = "World"
+local ajAt = nil             -- time of the next join check
+local ajTries = 0           -- failed joins in a row
+local ajNotified = false    -- the notice is shown once per session
+
+local function AutoJoinStart()
+  if DB and DB.autojoin and DB.channel == "world" and not ajAt then
+    ajAt = GetTime() + 30    -- let the server channels come up first
+  end
+end
+
+local function AutoJoinTick()
+  if not ajAt or not DB or not DB.autojoin or DB.channel ~= "world" then return end
+  local now = GetTime()
+  if now < ajAt then return end
+  if FindChannelId() then
+    ajTries = 0
+    ajAt = now + 60          -- keep checking: the player may leave the channel later
+    return
+  end
+  JoinChannelByName(WORLD_NAME)
+  ajTries = ajTries + 1
+  if not ajNotified then
+    ajNotified = true
+    Print("Joined the World channel so the group finder works. Type /wgf autojoin off to stop this.")
+  end
+  if ajTries >= 5 then ajAt = now + 300 else ajAt = now + 60 end   -- slow down if it keeps failing
+end
+
 -- keep the hidden channel out of every chat window
 local oldChatOnEvent = ChatFrame_OnEvent
 if oldChatOnEvent then
@@ -1675,6 +1705,7 @@ local function Help()
   Print("/wgf button on|off : minimap button")
   Print("/wgf missed [clear] : ads that looked like a group search but were not recognised (saved for improving the addon)")
   Print("/wgf all on|off : also list ads whose dungeon is not recognised (off by default)")
+  Print("/wgf autojoin on|off : join the World channel automatically after login (on by default)")
   Print("/wgf users on|off : small anonymous user counter (hidden channel, shows only addon users)")
   Print("/wgf clear : empty the list")
 end
@@ -1755,6 +1786,12 @@ local function Slash(msg)
     DB.showall = (rest == "on")
     Update()
     Print("Unrecognised-dungeon ads " .. (DB.showall and "shown" or "hidden"))
+  elseif cmd == "autojoin" then
+    DB.autojoin = (rest ~= "off")
+    ajAt = nil
+    ajTries = 0
+    if DB.autojoin then AutoJoinStart() end
+    Print("Auto-join of the World channel " .. (DB.autojoin and "on" or "off"))
   elseif cmd == "users" then
     DB.net = (rest ~= "off")
     if DB.net then NetStart() else NetStop() end
@@ -1792,6 +1829,7 @@ driver:SetScript("OnEvent", function()
       Update()
     end
     NetStart()
+    AutoJoinStart()
   elseif event == "CHAT_MSG_CHANNEL" then
     local chn = string.lower((arg9 and tostring(arg9)) or "")
     if chn == NETCH then
@@ -1809,6 +1847,7 @@ driver:SetScript("OnUpdate", function()
   Purge()
   AutoTick()
   NetTick()
+  AutoJoinTick()
   Update()
 end)
 
