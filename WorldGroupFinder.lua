@@ -702,8 +702,25 @@ local function Update()
   else
     ui.empty:Hide()
   end
+  if ui.sbMain then
+    -- scrollbar thumb of the message list (always visible; dim when there is nothing to scroll)
+    ui.listN = total
+    local th = ui.sbMain.thumb
+    local h, y = 250, 0
+    if total > ROWS then
+      h = math.floor(250 * ROWS / total)
+      if h < 20 then h = 20 end
+      y = math.floor((250 - h) * offset / (total - ROWS))
+      th:SetTexture(0.9, 0.72, 0.25, 1)
+    else
+      th:SetTexture(0.28, 0.28, 0.32, 1)
+    end
+    th:ClearAllPoints()
+    th:SetPoint("TOP", ui.sbMain.track, "TOP", 0, -y)
+    th:SetHeight(h)
+  end
   if total > ROWS then
-    ui.page:SetText((offset + 1) .. "-" .. math.min(offset + ROWS, total) .. " of " .. total)
+    ui.page:SetText((offset + 1) .. "-" .. math.min(offset + ROWS, total) .. " of " .. total .. "   (mouse wheel or drag the bar on the right to scroll)")
   else
     ui.page:SetText(total .. " message(s)")
   end
@@ -1142,6 +1159,36 @@ local function Build()
     end)
     r:Hide()
     ui.rows[i] = r
+  end
+
+  -- scrollbar of the message list (right of the rows)
+  do
+    local tr = CreateFrame("Button", nil, f)
+    tr:SetWidth(8)
+    tr:SetHeight(250)
+    tr:SetPoint("TOPLEFT", f, "TOPLEFT", 627, -196)
+    local bg = tr:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints(tr)
+    bg:SetTexture(0.16, 0.16, 0.19, 1)
+    local th = tr:CreateTexture(nil, "ARTWORK")
+    th:SetWidth(8)
+    th:SetHeight(250)
+    th:SetPoint("TOP", tr, "TOP", 0, 0)
+    th:SetTexture(0.28, 0.28, 0.32, 1)
+    ui.sbMain = { track = tr, thumb = th }
+    local function Seek()
+      local n = ui.listN or 0
+      if n <= ROWS then return end
+      local x, y = GetCursorPosition()
+      local frac = (tr:GetTop() - y / tr:GetEffectiveScale()) / 250
+      if frac < 0 then frac = 0 end
+      if frac > 1 then frac = 1 end
+      offset = math.floor(frac * (n - ROWS) + 0.5)
+      Update()
+    end
+    tr:SetScript("OnMouseDown", function() this.drag = true; Seek() end)
+    tr:SetScript("OnMouseUp", function() this.drag = nil end)
+    tr:SetScript("OnUpdate", function() if this.drag then Seek() end end)
   end
 
   ui.empty = MakeText(f, "GameFontHighlight", "TOP", f, 0, -310, 520, 30, "CENTER")
