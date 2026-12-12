@@ -43,7 +43,7 @@ local DUN = {
   { "Dragonmaw Retreat", 25, 34, "dragonmaw retreat|dragonmaw|dragon maw|dmr" },
   { "Gnomeregan (Gnomer)", 29, 38, "gnomer|gnomeregan|gnomeragan|gnomeregon" },
   { "Razorfen Kraul (RFK)", 30, 40, "rfk|rk|kraul|krall|kraal|razorfen kraul|razorfen krall" },
-  { "Crescent Grove", 32, 38, "crescent grove|crescent|cg" },
+  { "Crescent Grove", 32, 38, "crescent grove|crescent|cresent grove|cresent|cg" },
   { "Scarlet Monastery - Graveyard", 26, 36, "gy|smgy|graveyard|cimetiere" },
   { "Scarlet Monastery - Library", 29, 39, "lib|smlib|library|bibliotheque" },
   { "Scarlet Monastery - Armory", 32, 42, "arm|smarm|armory|armurerie" },
@@ -59,7 +59,7 @@ local DUN = {
   { "Hateforge Quarry", 50, 60, "hateforge quarry|hateforge|hfq" },
   { "Blackrock Depths (BRD)", 52, 60, "brd|blackrock depths|blackrock depth|profondeurs de blackrock" },
   { "Lower Blackrock Spire (LBRS)", 55, 60, "lbrs|lrbs|lower blackrock|lower brs|lower spire|bas du pic" },
-  { "Upper Blackrock Spire (UBRS)", 58, 60, "ubrs|upper blackrock|upper brs|upper spire|haut du pic|rend|jed" },
+  { "Upper Blackrock Spire (UBRS)", 58, 60, "ubrs|urbs|upper blackrock|upper brs|upper spire|haut du pic|rend|jed" },
   { "Stratholme (Strat)", 58, 60, "strat|strats|stratholme|stratholm|strath|ud|baron" },
   { "Scholomance (Scholo)", 58, 60, "scholo|scholomance|scholomence|schol|sholo|scolo" },
   { "Dire Maul (DME/DMW/DMN)", 58, 60, "dme|dmw|dmn|dmt|dm e|dm w|dm n|dm east|dm west|dm north|dire maul|diremaul|dire|hache tripes|hachetripes|tribut|tribute|trib|gordok" },
@@ -79,6 +79,9 @@ local DUN = {
   { "Timbermaw Hold (TMH)", 60, 60, "timbermaw hold|timbermaw|tmh" },
   { "Karazhan (Kara)", 60, 60, "karazhan|kara" },
   { "Hinterland Elites", 46, 51, "hinterland elites|hinterlands elites|hinterland elite|elites hinterland|elites hinterlands|hinterland|hinterlands" },
+  { "Arathi Elites (group quests)", nil, nil, "arathi elites|arathi elite|artahi elites|arathi highlands elites|stromgarde elites|stormgard keep|stormgarde keep|stromgarde keep" },
+  { "Hillsbrad Elites (group quests)", nil, nil, "hillsbrad elites|hillsbrad elite|hillsbrad foothills elites" },
+  { "The Terrible Krampus (event boss)", nil, nil, "terrible krampus|krampus" },
   { "DM (Deadmines or Dire Maul)", nil, nil, "dm" },
 }
 
@@ -258,6 +261,8 @@ function GM.Parse(msg)
       -- class only (ambiguous): shown, role unknown
     elseif kind == "LFG" and dun then
       -- "LFG <dungeon>" with no class: shown, role unknown
+    elseif kind == "LFM" and both and dun and string.find(t, "^%s*lf%s") then
+      -- "LF <dungeon> ..." at the start of the message, no role: a group search for every role
     elseif kind == "LFM" and not both and dun and (Has(t, "lfm|lf1m|lf2m|lf3m|lf4m|lf5m|lfxm|hosting|hosts") or DetectClass(t)) then
       -- "LFM <dungeon>" with no role = looking for every role (or only classes named: "need priests")
     else
