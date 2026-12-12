@@ -4,6 +4,8 @@
 
 It reads the World channel, sorts the group ads by dungeon and role, and lets you post your own ad in four clicks. Open it from the minimap button or with `/wgf`.
 
+Also searched as: OctoWoW addon, OctoWoW LFG addon, OctoWoW group finder, OctoWoW dungeon finder, Turtle WoW LFG addon, Vanilla 1.12 group finder addon, World channel LFG/LFM, addon groupe donjon OctoWoW (FR).
+
 ![status](https://img.shields.io/badge/WoW-1.12%20Vanilla-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 ## Features
